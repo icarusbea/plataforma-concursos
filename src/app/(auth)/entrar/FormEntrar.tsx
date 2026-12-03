@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { entrar, entrarComGoogle } from "../actions";
+import { GOOGLE_ATIVO } from "@/lib/marca";
 import { BotaoEnviar, BotaoGoogle, Campo, Divisor, Mensagem } from "@/components/Formulario";
 
 export function FormEntrar({ erroInicial }: { erroInicial?: string }) {
@@ -11,11 +12,14 @@ export function FormEntrar({ erroInicial }: { erroInicial?: string }) {
 
   return (
     <div className="space-y-5">
-      <form action={entrarComGoogle}>
-        <BotaoGoogle />
-      </form>
-
-      <Divisor />
+      {GOOGLE_ATIVO && (
+        <>
+          <form action={entrarComGoogle}>
+            <BotaoGoogle />
+          </form>
+          <Divisor />
+        </>
+      )}
 
       <form action={acao} className="space-y-4">
         <Campo rotulo="E-mail" nome="email" tipo="email" autoComplete="email" />

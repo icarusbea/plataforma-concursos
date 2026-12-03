@@ -111,6 +111,7 @@ $$;
 -- Só quem está logado pode chamar as funções
 revoke execute on function public.aceitar_termos() from public, anon;
 grant execute on function public.aceitar_termos() to authenticated;
-revoke execute on function public.e_admin() from public, anon;
-grant execute on function public.e_admin() to authenticated;
+-- e_admin() responde "não" para visitantes; eles precisam poder chamá-la (Fase 2)
+revoke execute on function public.e_admin() from public;
+grant execute on function public.e_admin() to anon, authenticated;
 revoke execute on function public.criar_perfil_novo_usuario() from public, anon, authenticated;

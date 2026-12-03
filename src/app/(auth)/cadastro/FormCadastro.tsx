@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { cadastrar, entrarComGoogle } from "../actions";
+import { GOOGLE_ATIVO } from "@/lib/marca";
 import { BotaoEnviar, BotaoGoogle, Campo, Divisor, Mensagem } from "@/components/Formulario";
 
 export function FormCadastro() {
@@ -15,14 +16,17 @@ export function FormCadastro() {
 
   return (
     <div className="space-y-5">
-      <form action={entrarComGoogle}>
-        <BotaoGoogle />
-      </form>
-      <p className="-mt-2 text-xs text-texto-suave">
-        Com o Google, você aceita os Termos na próxima tela.
-      </p>
-
-      <Divisor />
+      {GOOGLE_ATIVO && (
+        <>
+          <form action={entrarComGoogle}>
+            <BotaoGoogle />
+          </form>
+          <p className="-mt-2 text-xs text-texto-suave">
+            Com o Google, você aceita os Termos na próxima tela.
+          </p>
+          <Divisor />
+        </>
+      )}
 
       <form action={acao} className="space-y-4">
         <Campo rotulo="Seu nome" nome="nome" autoComplete="name" />

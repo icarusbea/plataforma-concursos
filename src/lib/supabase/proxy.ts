@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Páginas que só quem está logado pode abrir.
-const ROTAS_PROTEGIDAS = ["/painel", "/aceitar-termos"];
+const ROTAS_PROTEGIDAS = ["/painel", "/aceitar-termos", "/primeiro-acesso"];
 
 // Páginas de login/cadastro: quem já está logado vai direto pro painel.
 const ROTAS_DE_ENTRADA = ["/entrar", "/cadastro"];

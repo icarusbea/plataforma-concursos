@@ -12,7 +12,9 @@ Feita com Next.js 16 + TypeScript + Tailwind 4, Supabase (login e banco) e Verce
 ```
 plataforma-concursos/
 ├── supabase/migrations/        → SQL do banco (você cola no Supabase)
-│   └── 0001_perfis.sql         → tabela de perfis + RLS (Fase 1)
+│   ├── 0001_perfis.sql         → tabela de perfis + RLS (Fase 1)
+│   ├── 0002_conteudo.sql       → concursos, cargos, matérias, tópicos + RLS (Fase 2)
+│   └── 0003_carga_maranhao.sql → carga dos Editais 01 e 02/2026 do Maranhão (Fase 2)
 ├── src/
 │   ├── proxy.ts                → roda antes de cada página: renova o login e protege rotas
 │   ├── lib/
@@ -108,7 +110,8 @@ Faça na ordem. Vale a pena usar o computador para os passos 1 a 5.
      (o mesmo endereço da Project URL do Supabase + `/auth/v1/callback`).
    - **Criar**. Copie o **ID do cliente** e a **Chave secreta do cliente**.
 5. Volte ao Supabase → **Authentication** → **Sign In / Providers** → **Google** → ative, cole o ID e a chave secreta → **Save**.
-6. Enquanto o app do Google estiver "Em teste", só e-mails cadastrados em **Público → Usuários de teste** conseguem entrar. Adicione o seu. Para lançar, clique em **Publicar app**.
+6. Na Vercel → **Settings → Environment Variables**, crie `NEXT_PUBLIC_GOOGLE_ATIVO` com o valor `sim` e faça **Redeploy**. Só assim o botão do Google aparece no site.
+7. Enquanto o app do Google estiver "Em teste", só e-mails cadastrados em **Público → Usuários de teste** conseguem entrar. Adicione o seu. Para lançar, clique em **Publicar app**.
 
 ### 4. Vercel (colocar o site no ar)
 
@@ -161,6 +164,7 @@ Daqui em diante, cada envio de código para o GitHub atualiza o site sozinho.
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | 1 | Supabase → Project Settings → Data API | Sim |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 1 | Supabase → Project Settings → API Keys | Sim |
+| `NEXT_PUBLIC_GOOGLE_ATIVO` | — | escreva `sim` depois de configurar o Google (passo 3) | Sim |
 | `SUPABASE_SECRET_KEY` | 4 | Supabase → API Keys → Secret key | **Não** |
 | `ANTHROPIC_API_KEY` | 4 | console.anthropic.com → API Keys | **Não** |
 | `ANTHROPIC_MODELO_GRANDE` / `ANTHROPIC_MODELO_PEQUENO` | 4 | nomes dos modelos | Não |

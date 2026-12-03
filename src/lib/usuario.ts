@@ -13,7 +13,7 @@ export async function exigirUsuario() {
 
   const { data: perfil } = await supabase
     .from("profiles")
-    .select("nome, papel, aceite_termos_em")
+    .select("nome, papel, aceite_termos_em, concurso_id, cargo_id, dias_estudo, horas_dia")
     .eq("id", data.user.id)
     .single();
 

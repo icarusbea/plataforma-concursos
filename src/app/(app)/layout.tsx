@@ -12,6 +12,11 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
     redirect("/aceitar-termos");
   }
 
+  // Primeiro acesso: ainda não escolheu concurso e cargo
+  if (!perfil.cargo_id) {
+    redirect("/primeiro-acesso");
+  }
+
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b border-borda bg-fundo/90 backdrop-blur">
