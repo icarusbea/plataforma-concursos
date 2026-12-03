@@ -14,7 +14,9 @@ plataforma-concursos/
 ├── supabase/migrations/        → SQL do banco (você cola no Supabase)
 │   ├── 0001_perfis.sql         → tabela de perfis + RLS (Fase 1)
 │   ├── 0002_conteudo.sql       → concursos, cargos, matérias, tópicos + RLS (Fase 2)
-│   └── 0003_carga_maranhao.sql → carga dos Editais 01 e 02/2026 do Maranhão (Fase 2)
+│   ├── 0003_carga_maranhao.sql → carga dos Editais 01 e 02/2026 do Maranhão (Fase 2)
+│   ├── 0004_estudo.sql         → aulas, flashcards, questões, progresso e XP + RLS (Fase 3)
+│   └── 0005_exemplo_crase.sql  → tópico de exemplo completo: Crase (Fase 3)
 ├── src/
 │   ├── proxy.ts                → roda antes de cada página: renova o login e protege rotas
 │   ├── lib/
@@ -29,7 +31,11 @@ plataforma-concursos/
 │       ├── manifest.ts         → permite "instalar" no celular
 │       ├── (publico)/          → início, /termos, /privacidade
 │       ├── (auth)/             → /entrar, /cadastro, /esqueci-senha, /redefinir-senha
-│       ├── (app)/painel/       → área do aluno (precisa estar logado)
+│       ├── (app)/painel/       → painel: progresso, XP, sequência e cronograma
+│       ├── (app)/materias/     → quadro de matérias (estilo Trello)
+│       ├── (app)/topico/[id]/  → tópico: aula, flashcards, questões e materiais
+│       ├── (app)/acoes.ts      → ações do aluno (concluir, estudei hoje, responder...)
+│       ├── primeiro-acesso/    → escolha de concurso, cargo, dias e horas
 │       ├── aceitar-termos/     → aceite dos Termos para quem entrou com Google
 │       └── auth/confirm, sair  → links de e-mail, volta do Google e botão "Sair"
 └── .env.example                → modelo das variáveis de ambiente
