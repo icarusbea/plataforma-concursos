@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { NavegacaoCelular, NavegacaoTopo } from "@/components/Navegacao";
@@ -25,6 +26,14 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
           <Logo href="/painel" />
           <div className="flex items-center gap-1">
             <NavegacaoTopo />
+            {perfil.papel === "admin" && (
+              <Link
+                href="/admin"
+                className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-destaque-forte"
+              >
+                Admin
+              </Link>
+            )}
             <form action="/auth/sair" method="post">
               <button
                 type="submit"

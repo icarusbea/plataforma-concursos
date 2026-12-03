@@ -16,13 +16,16 @@ plataforma-concursos/
 │   ├── 0002_conteudo.sql       → concursos, cargos, matérias, tópicos + RLS (Fase 2)
 │   ├── 0003_carga_maranhao.sql → carga dos Editais 01 e 02/2026 do Maranhão (Fase 2)
 │   ├── 0004_estudo.sql         → aulas, flashcards, questões, progresso e XP + RLS (Fase 3)
-│   └── 0005_exemplo_crase.sql  → tópico de exemplo completo: Crase (Fase 3)
+│   ├── 0005_exemplo_crase.sql  → tópico de exemplo completo: Crase (Fase 3)
+│   └── 0006_admin_ia.sql       → custo da IA, teto mensal e pasta de arquivos (Fase 4)
 ├── src/
 │   ├── proxy.ts                → roda antes de cada página: renova o login e protege rotas
 │   ├── lib/
 │   │   ├── marca.ts            → nome e descrição do produto
 │   │   ├── origem.ts           → descobre o endereço do site (para links de e-mail)
 │   │   ├── usuario.ts          → "quem está logado?" + perfil
+│   │   ├── admin.ts            → "é admin?" + gasto do mês com IA
+│   │   ├── ia.ts               → geração com IA (aula, flashcards, questões, edital) — só servidor
 │   │   └── supabase/           → conexões com o Supabase (navegador, servidor, proxy)
 │   ├── components/             → peças reutilizáveis (logo, pétalas, botões, anel)
 │   └── app/                    → as páginas (cada pasta vira um endereço)
@@ -35,6 +38,8 @@ plataforma-concursos/
 │       ├── (app)/materias/     → quadro de matérias (estilo Trello)
 │       ├── (app)/topico/[id]/  → tópico: aula, flashcards, questões e materiais
 │       ├── (app)/acoes.ts      → ações do aluno (concluir, estudei hoje, responder...)
+│       ├── admin/              → painel admin: concursos, cargos, matérias, tópicos,
+│       │                         gerar com IA, importar edital, reportes e custos
 │       ├── primeiro-acesso/    → escolha de concurso, cargo, dias e horas
 │       ├── aceitar-termos/     → aceite dos Termos para quem entrou com Google
 │       └── auth/confirm, sair  → links de e-mail, volta do Google e botão "Sair"
@@ -144,7 +149,25 @@ Daqui em diante, cada envio de código para o GitHub atualiza o site sozinho.
    update public.profiles set papel = 'admin'
    where id = (select id from auth.users where email = 'seu-email@exemplo.com');
    ```
-   (O painel /admin chega na Fase 4.)
+   Depois disso, aparece o link **Admin** no topo do site (ou abra `/admin`).
+
+### 6. Anthropic (IA que gera aulas, flashcards e questões) — Fase 4
+
+1. Acesse https://console.anthropic.com e crie uma conta (é separada da conta do claude.ai).
+2. **Settings → Billing**: adicione um cartão e compre créditos (US$ 5 já dá para testar bastante).
+   Dica: em **Limits**, defina um limite mensal de gasto como segurança extra.
+3. **Settings → API Keys → Create Key** → nome `plataforma-vercel` → copie a chave (começa com `sk-ant-`).
+   Ela só aparece uma vez. **Nunca** cole essa chave em conversa, código ou GitHub.
+4. Na Vercel → seu projeto → **Settings → Environment Variables** → **Add**:
+   - Nome: `ANTHROPIC_API_KEY` · Valor: a chave · Ambientes: todos marcados → **Save**.
+5. **Deployments** → nos três pontinhos do último deploy → **Redeploy**.
+6. No site, abra **Admin → Custos da IA** e ajuste o **teto mensal** (começa em US$ 20).
+
+Modelos usados (dá para trocar criando as variáveis `ANTHROPIC_MODELO_GRANDE` e `ANTHROPIC_MODELO_PEQUENO`):
+- aulas, questões e edital: `claude-opus-5-5`
+- flashcards (mais barato): `claude-haiku-5-5`
+
+Custo aproximado por tópico completo (aula + 10 flashcards + 10 questões): cerca de US$ 0,20 a 0,50 (estimativa; confira em Admin → Custos da IA).
 
 ---
 
@@ -171,9 +194,9 @@ Daqui em diante, cada envio de código para o GitHub atualiza o site sozinho.
 | `NEXT_PUBLIC_SUPABASE_URL` | 1 | Supabase → Project Settings → Data API | Sim |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 1 | Supabase → Project Settings → API Keys | Sim |
 | `NEXT_PUBLIC_GOOGLE_ATIVO` | — | escreva `sim` depois de configurar o Google (passo 3) | Sim |
-| `SUPABASE_SECRET_KEY` | 4 | Supabase → API Keys → Secret key | **Não** |
 | `ANTHROPIC_API_KEY` | 4 | console.anthropic.com → API Keys | **Não** |
 | `ANTHROPIC_MODELO_GRANDE` / `ANTHROPIC_MODELO_PEQUENO` | 4 | nomes dos modelos | Não |
+| `SUPABASE_SECRET_KEY` | 5 | Supabase → API Keys → Secret key | **Não** |
 | `MERCADOPAGO_ACCESS_TOKEN` | 5 | Mercado Pago Developers → Credenciais | **Não** |
 | `MERCADOPAGO_WEBHOOK_SECRET` | 5 | Mercado Pago Developers → Webhooks | **Não** |
 

@@ -163,9 +163,18 @@ async function AbaQuestoes({ topicoId }: { topicoId: string }) {
 async function AbaMateriais({ topicoId }: { topicoId: string }) {
   const { supabase } = await exigirUsuario();
   const [{ data: oficiais }, { data: meus }] = await Promise.all([
-    supabase.from("materiais").select("id, tipo, titulo, url").eq("topico_id", topicoId).order("criado_em"),
+    supabase.from("materiais").select("id, tipo, titulo, url, arquivo").eq("topico_id", topicoId).order("criado_em"),
     supabase.from("meus_materiais").select("id, titulo, url, nota").eq("topico_id", topicoId).order("criado_em"),
   ]);
+
+  // Arquivos enviados pela admin ficam numa pasta privada:
+  // geramos um link que vale por 1 hora para cada um.
+  const caminhos = (oficiais ?? []).map((m) => m.arquivo).filter(Boolean) as string[];
+  const links = new Map<string, string>();
+  if (caminhos.length) {
+    const { data: assinados } = await supabase.storage.from("materiais").createSignedUrls(caminhos, 60 * 60);
+    (assinados ?? []).forEach((a) => a.path && a.signedUrl && links.set(a.path, a.signedUrl));
+  }
 
   return (
     <div className="space-y-6">
@@ -176,7 +185,7 @@ async function AbaMateriais({ topicoId }: { topicoId: string }) {
             {oficiais.map((m) => (
               <li key={m.id}>
                 <a
-                  href={m.url ?? "#"}
+                  href={(m.arquivo ? links.get(m.arquivo) : m.url) ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-12 items-center gap-3 rounded-xl border border-borda bg-fundo px-3 hover:border-destaque"
