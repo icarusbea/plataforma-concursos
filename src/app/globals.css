@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
+/*
+  CORES DA MARCA
+  As cores mudam sozinhas entre modo claro e escuro,
+  conforme a configuração do celular/computador do aluno.
+  Nos componentes, use as classes do Tailwind: bg-fundo, text-texto,
+  bg-destaque-forte, text-texto-suave, border-borda etc.
+*/
+
+/* Modo claro (padrão) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --fundo: #eceef1; /* cinza-claro */
+  --superficie: #ffffff; /* fundo dos cards */
+  --texto: #1b1f27;
+  --texto-suave: #5b6b7e; /* névoa mais escura, para dar contraste no claro */
+  --destaque: #c9607a; /* rosa-pétala (enfeites, anel, pétalas) */
+  --destaque-forte: #a8445f; /* rosa mais escuro, para botões e links legíveis */
+  --sobre-destaque: #ffffff; /* texto em cima do botão rosa */
+  --nevoa: #8d9db0;
+  --verde: #2f7d65; /* verde de conclusão, versão legível no claro */
+  --borda: #d5d9e0;
+  --erro: #b3261e;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* Modo escuro */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --fundo: #181b21; /* ardósia profunda */
+    --superficie: #232731;
+    --texto: #eceef2;
+    --texto-suave: #8d9db0; /* cinza-névoa */
+    --destaque: #e8a5b5; /* rosa-pétala */
+    --destaque-forte: #e8a5b5;
+    --sobre-destaque: #181b21;
+    --nevoa: #8d9db0;
+    --verde: #7cc4ad;
+    --borda: #343946;
+    --erro: #f2a3a3;
   }
 }
 
+/* Transforma as cores acima em classes do Tailwind */
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-destaque: var(--destaque);
+  --color-destaque-forte: var(--destaque-forte);
+  --color-sobre-destaque: var(--sobre-destaque);
+  --color-nevoa: var(--nevoa);
+  --color-verde: var(--verde);
+  --color-borda: var(--borda);
+  --color-erro: var(--erro);
+
+  /* Fontes: Josefin Sans nos títulos, Inter no texto */
+  --font-sans: var(--font-inter);
+  --font-titulo: var(--font-josefin);
+
+  /* Cantos arredondados dos cards (18 px) */
+  --radius-card: 18px;
+}
+
+html {
+  color-scheme: light dark;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+/* Contorno visível para quem navega pelo teclado */
+:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+/* Pétalas caindo (enfeite de fundo) */
+@keyframes cair {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(40px, 110vh, 0) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+.petala {
+  animation: cair linear infinite;
+}
+
+/* Quem pediu "menos movimento" no celular não vê as pétalas animadas */
+@media (prefers-reduced-motion: reduce) {
+  .petala {
+    display: none;
+  }
 }

@@ -1,36 +1,171 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pétala Concursos (nome provisório)
 
-## Getting Started
+Plataforma de estudos para concursos, vendida por assinatura.
+Feita com Next.js 16 + TypeScript + Tailwind 4, Supabase (login e banco) e Vercel (hospedagem).
 
-First, run the development server:
+> O nome "Pétala Concursos" é provisório. Para trocar, edite `src/lib/marca.ts`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## Onde fica cada coisa
+
+```
+plataforma-concursos/
+├── supabase/migrations/        → SQL do banco (você cola no Supabase)
+│   └── 0001_perfis.sql         → tabela de perfis + RLS (Fase 1)
+├── src/
+│   ├── proxy.ts                → roda antes de cada página: renova o login e protege rotas
+│   ├── lib/
+│   │   ├── marca.ts            → nome e descrição do produto
+│   │   ├── origem.ts           → descobre o endereço do site (para links de e-mail)
+│   │   ├── usuario.ts          → "quem está logado?" + perfil
+│   │   └── supabase/           → conexões com o Supabase (navegador, servidor, proxy)
+│   ├── components/             → peças reutilizáveis (logo, pétalas, botões, anel)
+│   └── app/                    → as páginas (cada pasta vira um endereço)
+│       ├── globals.css         → cores da marca (modo claro e escuro) e fontes
+│       ├── layout.tsx          → moldura geral (fontes, idioma, cor da barra)
+│       ├── manifest.ts         → permite "instalar" no celular
+│       ├── (publico)/          → início, /termos, /privacidade
+│       ├── (auth)/             → /entrar, /cadastro, /esqueci-senha, /redefinir-senha
+│       ├── (app)/painel/       → área do aluno (precisa estar logado)
+│       ├── aceitar-termos/     → aceite dos Termos para quem entrou com Google
+│       └── auth/confirm, sair  → links de e-mail, volta do Google e botão "Sair"
+└── .env.example                → modelo das variáveis de ambiente
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Pastas com parênteses, como `(auth)`, só organizam: não aparecem no endereço.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Passo a passo (fora do código)
 
-## Learn More
+Faça na ordem. Vale a pena usar o computador para os passos 1 a 5.
 
-To learn more about Next.js, take a look at the following resources:
+### 1. GitHub (guardar o código)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Crie uma conta grátis em https://github.com.
+2. Clique em **New repository** (botão verde).
+3. Nome: `plataforma-concursos`. Marque **Private**. **Não** marque "Add a README".
+4. Clique em **Create repository** e me diga o nome (`seu-usuario/plataforma-concursos`): eu envio o código para lá.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Supabase (login e banco de dados)
 
-## Deploy on Vercel
+**Criar o projeto**
+1. Crie uma conta em https://supabase.com (pode entrar com o GitHub).
+2. **New project** → nome `plataforma-concursos` → crie uma senha forte para o banco e **guarde num gerenciador de senhas** → região **South America (São Paulo)** → **Create**.
+3. Espere uns 2 minutos até o projeto ficar pronto.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Pegar as chaves**
+1. Menu da esquerda → ⚙️ **Project Settings** → **Data API**: copie a **Project URL** (algo como `https://abcd.supabase.co`).
+2. **Project Settings** → **API Keys**: copie a **Publishable key** (começa com `sb_publishable_`).
+   - Essa chave pode aparecer no navegador; quem protege os dados é o RLS.
+   - A **Secret key** NUNCA vai no site nem no GitHub. Ela só será usada na Fase 4, no painel da Vercel.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Criar a tabela de perfis**
+1. Menu da esquerda → **SQL Editor** → **New query**.
+2. Abra o arquivo `supabase/migrations/0001_perfis.sql`, copie **tudo**, cole e clique em **Run**.
+3. Deve aparecer "Success. No rows returned".
+4. Confira em **Table Editor**: a tabela `profiles` deve existir, com o selo **RLS enabled**.
+
+**Configurar os endereços do login** (faça de novo depois do passo 4, com o endereço da Vercel)
+1. **Authentication** → **URL Configuration**.
+2. **Site URL**: por enquanto `http://localhost:3000`. Depois do deploy, troque pelo endereço da Vercel (ex.: `https://plataforma-concursos.vercel.app`).
+3. Em **Redirect URLs**, clique em **Add URL** e adicione:
+   - `http://localhost:3000/**`
+   - `https://SEU-PROJETO.vercel.app/**` (depois do passo 4)
+   - `https://*-SEU-USUARIO-VERCEL.vercel.app/**` (opcional: para as versões de teste da Vercel)
+
+**Trocar os modelos de e-mail** (para o link funcionar mesmo se o aluno abrir o e-mail em outro aparelho)
+1. **Authentication** → **Emails** (ou **Email Templates**).
+2. Aba **Confirm signup**: troque o assunto para `Confirme seu cadastro` e o corpo por:
+   ```html
+   <h2>Bem-vindo(a)!</h2>
+   <p>Toque no botão abaixo para ativar sua conta:</p>
+   <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/painel">Confirmar meu e-mail</a></p>
+   ```
+3. Aba **Reset password**: assunto `Crie uma nova senha` e corpo:
+   ```html
+   <h2>Nova senha</h2>
+   <p>Recebemos um pedido para trocar sua senha. Toque no link abaixo:</p>
+   <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/redefinir-senha">Criar nova senha</a></p>
+   <p>Se não foi você, ignore este e-mail.</p>
+   ```
+4. Clique em **Save** em cada aba.
+
+> ⚠️ O e-mail grátis do Supabase envia poucas mensagens por hora (bom para testar, não para vender).
+> Antes do lançamento vamos ligar o **Resend** (Fase 6).
+
+### 3. Google (botão "Continuar com Google")
+
+1. Acesse https://console.cloud.google.com e entre com sua conta Google.
+2. No topo, **Selecionar projeto** → **Novo projeto** → nome `Plataforma Concursos` → **Criar**.
+3. Menu → **APIs e serviços** → **Tela de consentimento OAuth** (ou **Google Auth Platform**) → **Começar**:
+   - Nome do app: o nome do produto; e-mail de suporte: o seu.
+   - Público: **Externo**. Contato: seu e-mail. Aceite e **Criar**.
+4. **Clientes** (ou **Credenciais**) → **Criar cliente** (ou **Criar credenciais → ID do cliente OAuth**):
+   - Tipo: **Aplicativo da Web**.
+   - **URIs de redirecionamento autorizados** → **Adicionar URI**: `https://SEU-ID.supabase.co/auth/v1/callback`
+     (o mesmo endereço da Project URL do Supabase + `/auth/v1/callback`).
+   - **Criar**. Copie o **ID do cliente** e a **Chave secreta do cliente**.
+5. Volte ao Supabase → **Authentication** → **Sign In / Providers** → **Google** → ative, cole o ID e a chave secreta → **Save**.
+6. Enquanto o app do Google estiver "Em teste", só e-mails cadastrados em **Público → Usuários de teste** conseguem entrar. Adicione o seu. Para lançar, clique em **Publicar app**.
+
+### 4. Vercel (colocar o site no ar)
+
+1. Crie uma conta em https://vercel.com usando **Continue with GitHub**.
+2. **Add New… → Project** → escolha o repositório `plataforma-concursos` → **Import**.
+3. Abra **Environment Variables** e adicione as duas:
+
+   | Nome | Valor |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | a Project URL do Supabase |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | a Publishable key do Supabase |
+
+4. Clique em **Deploy** e espere (uns 2 minutos).
+5. Copie o endereço do site (ex.: `https://plataforma-concursos.vercel.app`) e volte ao Supabase:
+   **Authentication → URL Configuration** → troque a **Site URL** por ele e adicione `https://...vercel.app/**` nas **Redirect URLs**.
+
+Daqui em diante, cada envio de código para o GitHub atualiza o site sozinho.
+
+### 5. Tornar sua conta admin
+
+1. Cadastre-se no site com seu e-mail e confirme.
+2. No Supabase → **SQL Editor** → **New query** → cole (trocando o e-mail) e **Run**:
+   ```sql
+   update public.profiles set papel = 'admin'
+   where id = (select id from auth.users where email = 'seu-email@exemplo.com');
+   ```
+   (O painel /admin chega na Fase 4.)
+
+---
+
+## Rodar no seu computador (opcional)
+
+1. Instale o **Node.js 22 LTS**: https://nodejs.org.
+2. Baixe o projeto do GitHub e abra a pasta no terminal.
+3. Copie `.env.example` para um novo arquivo `.env.local` e cole as duas chaves do Supabase.
+4. Rode:
+   ```bash
+   npm install
+   ```
+   ```bash
+   npm run dev
+   ```
+5. Abra http://localhost:3000.
+
+---
+
+## Variáveis de ambiente
+
+| Nome | Fase | Onde pegar | Pode aparecer no navegador? |
+|---|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | 1 | Supabase → Project Settings → Data API | Sim |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 1 | Supabase → Project Settings → API Keys | Sim |
+| `SUPABASE_SECRET_KEY` | 4 | Supabase → API Keys → Secret key | **Não** |
+| `ANTHROPIC_API_KEY` | 4 | console.anthropic.com → API Keys | **Não** |
+| `ANTHROPIC_MODELO_GRANDE` / `ANTHROPIC_MODELO_PEQUENO` | 4 | nomes dos modelos | Não |
+| `MERCADOPAGO_ACCESS_TOKEN` | 5 | Mercado Pago Developers → Credenciais | **Não** |
+| `MERCADOPAGO_WEBHOOK_SECRET` | 5 | Mercado Pago Developers → Webhooks | **Não** |
+
+Regra: só variáveis que começam com `NEXT_PUBLIC_` chegam ao navegador. Todas as outras ficam só no servidor.
+Nunca coloque chaves no código nem no GitHub: só no `.env.local` (seu computador) e no painel da Vercel.
